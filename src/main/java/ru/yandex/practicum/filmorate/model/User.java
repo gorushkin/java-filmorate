@@ -2,6 +2,7 @@ package ru.yandex.practicum.filmorate.model;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import ru.yandex.practicum.filmorate.exception.EntityType;
 import ru.yandex.practicum.filmorate.exception.FieldError;
 import ru.yandex.practicum.filmorate.exception.ValidationException;
 
@@ -63,7 +64,7 @@ public class User {
         validateBirthday(birthday, errors);
 
         if (!errors.isEmpty()) {
-            throw new ValidationException(errors);
+            throw new ValidationException(errors, EntityType.USER);
         }
     }
 

@@ -5,8 +5,8 @@ import java.util.List;
 public class ValidationException extends BaseException {
     List<FieldError> errors;
 
-    public ValidationException(List<FieldError> errors) {
-        super("Validation failed");
+    public ValidationException(List<FieldError> errors, EntityType entity) {
+        super("Validation failed in entity: " + entity);
         this.errors = errors;
     }
 }

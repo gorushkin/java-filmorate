@@ -1,8 +1,9 @@
 package ru.yandex.practicum.filmorate.controller;
 
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
-import ru.yandex.practicum.filmorate.dto.CreateFilmDTO;
-import ru.yandex.practicum.filmorate.dto.UpdateFilmDTO;
+import ru.yandex.practicum.filmorate.dto.FilmDTO;
+import ru.yandex.practicum.filmorate.exception.EntityType;
 import ru.yandex.practicum.filmorate.exception.NotFoundEntityException;
 import ru.yandex.practicum.filmorate.model.Film;
 
@@ -11,6 +12,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+@Slf4j
 @RestController
 @RequestMapping("/films")
 public class FilmController {
@@ -18,7 +20,7 @@ public class FilmController {
 
     private Film getFilm(Long id) {
         if  (!films.containsKey(id)) {
-            throw new NotFoundEntityException("Film not found");
+            throw new NotFoundEntityException(EntityType.FILM, id);
         }
 
         return films.get(id);
@@ -34,7 +36,7 @@ public class FilmController {
     }
 
     @PostMapping
-    public Film addFilm(@RequestBody CreateFilmDTO dto) {
+    public Film addFilm(@RequestBody FilmDTO dto) {
         Film film = Film.of(getNextId(),
                 dto.name(),
                 dto.description(),
@@ -43,14 +45,18 @@ public class FilmController {
 
         films.put(film.getId(), film);
 
+        log.info("Film added: {}", film);
+
         return film;
     }
 
-    @PutMapping
-    public Film updateFilm(@RequestBody UpdateFilmDTO dto) {
-        Film film = getFilm(dto.id());
+    @PutMapping("/{id}")
+    public Film updateFilm(@RequestBody FilmDTO dto, @PathVariable Long id) {
+        Film film = getFilm(id);
 
         film.updateFilm(dto.name(), dto.description(), dto.releaseDate(), dto.duration());
+
+        log.info("Film updated: {}", film);
 
         return films.put(film.getId(), film);
     }

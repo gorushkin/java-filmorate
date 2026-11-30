@@ -2,7 +2,7 @@ package ru.yandex.practicum.filmorate.dto;
 
 import java.time.LocalDate;
 
-public record CreateUserDTO(
+public record UserDTO(
         String email,
         String login,
         String name,

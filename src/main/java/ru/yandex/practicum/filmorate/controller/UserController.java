@@ -1,14 +1,16 @@
 package ru.yandex.practicum.filmorate.controller;
 
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
-import ru.yandex.practicum.filmorate.dto.CreateUserDTO;
-import ru.yandex.practicum.filmorate.dto.UpdateUserDTO;
+import ru.yandex.practicum.filmorate.dto.UserDTO;
+import ru.yandex.practicum.filmorate.exception.EntityType;
 import ru.yandex.practicum.filmorate.exception.NotFoundEntityException;
 import ru.yandex.practicum.filmorate.model.User;
 
 import java.util.HashMap;
 import java.util.Map;
 
+@Slf4j
 @RestController
 @RequestMapping("/users")
 public class UserController {
@@ -16,7 +18,7 @@ public class UserController {
 
     private User getUser(Long id) {
         if  (!users.containsKey(id)) {
-            throw new NotFoundEntityException("User not found");
+            throw new NotFoundEntityException(EntityType.USER, id);
         }
 
         return users.get(id);
@@ -33,7 +35,7 @@ public class UserController {
     }
 
     @PostMapping
-    public User createUser(@RequestBody CreateUserDTO dto) {
+    public User createUser(@RequestBody UserDTO dto) {
         User user = User.of(getNextId(),
                 dto.name(),
                 dto.email(),
@@ -42,12 +44,19 @@ public class UserController {
 
         users.put(user.getId(), user);
 
+        log.info("Created user {}", user);
+
         return user;
     }
 
-    @PutMapping
-    public User updateUser(@RequestBody UpdateUserDTO dto) {
-        User user = getUser(dto.id());
+    @PutMapping("/{id}")
+    public User updateUser(@RequestBody UserDTO dto, @PathVariable Long id) {
+        User user = getUser(id);
+
+        user.updateUser(dto.name(), dto.email(), dto.login(), dto.birthday());
+
+        log.info("Updated user {}", user);
+
         return users.put(user.getId(), user);
     }
 
