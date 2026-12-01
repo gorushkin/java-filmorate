@@ -50,6 +50,24 @@ class UserControllerTest {
     }
 
     @Test
+    void shouldRejectCreateWithEmptyBody() throws Exception {
+        mockMvc.perform(post("/users")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(""))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Invalid request body"));
+    }
+
+    @Test
+    void shouldRejectUpdateWithEmptyBody() throws Exception {
+        mockMvc.perform(put("/users")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(""))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Invalid request body"));
+    }
+
+    @Test
     void shouldThrowValidationErrorWhenEmailIsEmpty() throws Exception {
         UserDTO dto = new UserDTO("", "qwerty", "Ivan", LocalDate.of(2014, 11, 7));
 
