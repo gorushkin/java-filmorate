@@ -1,5 +1,6 @@
 package ru.yandex.practicum.filmorate.controller;
 
+import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 import ru.yandex.practicum.filmorate.dto.UserDTO;
@@ -7,6 +8,7 @@ import ru.yandex.practicum.filmorate.exception.EntityType;
 import ru.yandex.practicum.filmorate.exception.NotFoundEntityException;
 import ru.yandex.practicum.filmorate.model.User;
 
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -35,7 +37,7 @@ public class UserController {
     }
 
     @PostMapping
-    public User createUser(@RequestBody UserDTO dto) {
+    public User createUser(@Valid  @RequestBody UserDTO dto) {
         User user = User.of(getNextId(),
                 dto.name(),
                 dto.email(),
@@ -50,7 +52,7 @@ public class UserController {
     }
 
     @PutMapping("/{id}")
-    public User updateUser(@RequestBody UserDTO dto, @PathVariable Long id) {
+    public User updateUser(@Valid @RequestBody UserDTO dto, @PathVariable Long id) {
         User user = getUser(id);
 
         user.updateUser(dto.name(), dto.email(), dto.login(), dto.birthday());
@@ -60,4 +62,8 @@ public class UserController {
         return users.put(user.getId(), user);
     }
 
+    @GetMapping
+    public Collection<User> getUsers() {
+        return users.values();
+    }
 }

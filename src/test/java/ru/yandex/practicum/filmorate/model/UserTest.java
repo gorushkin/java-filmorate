@@ -51,6 +51,15 @@ public class UserTest {
     }
 
     @Test
+    public void shouldAcceptBirthdayTodayAndUseLoginForBlankNameOnUpdate() {
+        User user = User.of(1, "Name", "user@example.com", "login", LocalDate.now());
+
+        user.updateUser("   ", "user@example.com", "newLogin", LocalDate.now());
+
+        Assertions.assertEquals("newLogin", user.getName());
+    }
+
+    @Test
     void shouldUpdateUser() {
         TestCaseData data = TestCaseData.builder().build();
         User user = User.of(data.id, data.name, data.email, data.login, data.birthday);

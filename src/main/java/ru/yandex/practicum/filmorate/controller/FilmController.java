@@ -1,5 +1,6 @@
 package ru.yandex.practicum.filmorate.controller;
 
+import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 import ru.yandex.practicum.filmorate.dto.FilmDTO;
@@ -36,7 +37,7 @@ public class FilmController {
     }
 
     @PostMapping
-    public Film addFilm(@RequestBody FilmDTO dto) {
+    public Film addFilm(@Valid @RequestBody FilmDTO dto) {
         Film film = Film.of(getNextId(),
                 dto.name(),
                 dto.description(),
@@ -51,7 +52,7 @@ public class FilmController {
     }
 
     @PutMapping("/{id}")
-    public Film updateFilm(@RequestBody FilmDTO dto, @PathVariable Long id) {
+    public Film updateFilm(@Valid @RequestBody FilmDTO dto, @PathVariable Long id) {
         Film film = getFilm(id);
 
         film.updateFilm(dto.name(), dto.description(), dto.releaseDate(), dto.duration());

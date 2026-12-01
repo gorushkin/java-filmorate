@@ -12,7 +12,7 @@ public class FilmTest {
 
     TestCase[] testCases = {
             new TestCase("shouldFailToCreateFilmWithEmptyName", TestCaseData.builder().name("").build()),
-            new TestCase("shouldFailToCreateFilmWithLongDescription", TestCaseData.builder().description("qqwertyuiopqwertyuiopqwertyuiopqwertyuiopqwertyuiopqwertyuiopqwertyuiopqwertyuiopqwertyuiopqwertyuiopqwertyuiopqwertyuiopqwertyuiopqwertyuiopqwertyuiopqwertyuiopqwertyuiopqwertyuiopqwertyuiopqwertyuiop").build()),
+            new TestCase("shouldFailToCreateFilmWithLongDescription", TestCaseData.builder().description("x".repeat(200)).build()),
             new TestCase("shouldFailToCreateFilmWithDeteBefore1895", TestCaseData.builder().releaseDate(LocalDate.of(1895, 12, 27)).build()),
             new TestCase("shouldFailToCreateFilmUnPositiveDuration", TestCaseData.builder().duration(0).build()),
     };
@@ -28,6 +28,13 @@ public class FilmTest {
         Assertions.assertEquals(data.description, film.getDescription());
         Assertions.assertEquals(data.releaseDate, film.getReleaseDate());
         Assertions.assertEquals(data.duration, film.getDuration());
+    }
+
+    @Test
+    public void shouldAcceptBoundaryValues() {
+        Film film = Film.of(1, "Film", "x".repeat(200), LocalDate.of(1895, 12, 28), 1);
+
+        Assertions.assertEquals(200, film.getDescription().length());
     }
 
     @Test

@@ -20,7 +20,7 @@ public class User {
     private LocalDate birthday;
 
     private static String getUsername(String login, String name) {
-        if (name == null || name.isEmpty()) {
+        if (name == null || name.isBlank()) {
             return login;
         }
 
@@ -39,7 +39,7 @@ public class User {
     }
 
     private static void validateLogin(String login, List<FieldError> errors) {
-        if (login == null || login.isEmpty()) {
+        if (login == null || login.isBlank()) {
             errors.add(new FieldError("login", "login is empty"));
             return;
         }
@@ -51,8 +51,10 @@ public class User {
     }
 
     private static void validateBirthday(LocalDate birthday, List<FieldError> errors) {
-        if (birthday.isAfter(LocalDate.now())) {
-            errors.add(new FieldError("birthday", "birthday is before now"));
+        if (birthday == null) {
+            errors.add(new FieldError("birthday", "birthday is missing"));
+        } else if (birthday.isAfter(LocalDate.now())) {
+            errors.add(new FieldError("birthday", "birthday is in the future"));
         }
     }
 
@@ -77,7 +79,7 @@ public class User {
     public void updateUser(String name, String email, String login, LocalDate birthday) {
         validate(email, login, birthday);
 
-        setName(name);
+        setName(getUsername(login, name));
         setEmail(email);
         setLogin(login);
         setBirthday(birthday);

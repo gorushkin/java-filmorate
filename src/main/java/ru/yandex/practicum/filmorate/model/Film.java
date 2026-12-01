@@ -16,8 +16,8 @@ import java.util.List;
 @Data
 @AllArgsConstructor()
 public class Film {
-    private static int MAX_DESCRIPTION_LENGTH = 200;
-    private static LocalDate MIN_RELEASE_DATE = LocalDate.of(1895, 12, 28);
+    private static final int MAX_DESCRIPTION_LENGTH = 200;
+    private static final LocalDate MIN_RELEASE_DATE = LocalDate.of(1895, 12, 28);
     private long id;
     private String name;
     private String description;
@@ -27,15 +27,17 @@ public class Film {
     private static void validate(String name, String description, LocalDate releaseDate, int duration) {
         List<FieldError> errors = new ArrayList<>();
 
-        if (name == null || name.isEmpty()) {
+        if (name == null || name.isBlank()) {
             errors.add(new FieldError("name", "name is empty"));
         }
 
-        if (description.length() > MAX_DESCRIPTION_LENGTH) {
+        if (description != null && description.length() > MAX_DESCRIPTION_LENGTH) {
             errors.add(new FieldError("description", "description is too long"));
         }
 
-        if (releaseDate.isBefore(MIN_RELEASE_DATE)) {
+        if (releaseDate == null) {
+            errors.add(new FieldError("releaseDate", "release date is missing"));
+        } else if (releaseDate.isBefore(MIN_RELEASE_DATE)) {
             errors.add(new FieldError("releaseDate", "release date is before " + MIN_RELEASE_DATE));
         }
 
