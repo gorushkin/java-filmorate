@@ -49,6 +49,7 @@ public class FilmTest {
             );
         }
     }
+
     @Test
     public void shouldUpdateFilm() {
         TestCaseData data = TestCaseData.builder().build();
