@@ -12,7 +12,7 @@ public class FilmTest {
 
     TestCase[] testCases = {
             new TestCase("shouldFailToCreateFilmWithEmptyName", TestCaseData.builder().name("").build()),
-            new TestCase("shouldFailToCreateFilmWithLongDescription", TestCaseData.builder().description("x".repeat(200)).build()),
+            new TestCase("shouldFailToCreateFilmWithLongDescription", TestCaseData.builder().description("x".repeat(201)).build()),
             new TestCase("shouldFailToCreateFilmWithDeteBefore1895", TestCaseData.builder().releaseDate(LocalDate.of(1895, 12, 27)).build()),
             new TestCase("shouldFailToCreateFilmUnPositiveDuration", TestCaseData.builder().duration(0).build()),
     };

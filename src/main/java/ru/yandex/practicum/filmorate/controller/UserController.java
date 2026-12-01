@@ -4,6 +4,7 @@ import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 import ru.yandex.practicum.filmorate.dto.UserDTO;
+import ru.yandex.practicum.filmorate.dto.UserUpdateDTO;
 import ru.yandex.practicum.filmorate.exception.EntityType;
 import ru.yandex.practicum.filmorate.exception.NotFoundEntityException;
 import ru.yandex.practicum.filmorate.model.User;
@@ -51,15 +52,15 @@ public class UserController {
         return user;
     }
 
-    @PutMapping("/{id}")
-    public User updateUser(@Valid @RequestBody UserDTO dto, @PathVariable Long id) {
-        User user = getUser(id);
+    @PutMapping
+    public User updateUser(@Valid @RequestBody UserUpdateDTO dto) {
+        User user = getUser(dto.id());
 
         user.updateUser(dto.name(), dto.email(), dto.login(), dto.birthday());
 
         log.info("Updated user {}", user);
 
-        return users.put(user.getId(), user);
+        return user;
     }
 
     @GetMapping

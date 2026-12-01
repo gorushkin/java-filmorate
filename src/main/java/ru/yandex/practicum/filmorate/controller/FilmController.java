@@ -4,6 +4,7 @@ import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 import ru.yandex.practicum.filmorate.dto.FilmDTO;
+import ru.yandex.practicum.filmorate.dto.FilmUpdateDTO;
 import ru.yandex.practicum.filmorate.exception.EntityType;
 import ru.yandex.practicum.filmorate.exception.NotFoundEntityException;
 import ru.yandex.practicum.filmorate.model.Film;
@@ -51,15 +52,15 @@ public class FilmController {
         return film;
     }
 
-    @PutMapping("/{id}")
-    public Film updateFilm(@Valid @RequestBody FilmDTO dto, @PathVariable Long id) {
-        Film film = getFilm(id);
+    @PutMapping
+    public Film updateFilm(@Valid @RequestBody FilmUpdateDTO dto) {
+        Film film = getFilm(dto.id());
 
         film.updateFilm(dto.name(), dto.description(), dto.releaseDate(), dto.duration());
 
         log.info("Film updated: {}", film);
 
-        return films.put(film.getId(), film);
+        return film;
     }
 
     @GetMapping

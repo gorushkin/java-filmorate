@@ -9,6 +9,7 @@ import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import ru.yandex.practicum.filmorate.dto.UserDTO;
+import ru.yandex.practicum.filmorate.dto.UserUpdateDTO;
 import ru.yandex.practicum.filmorate.model.User;
 
 import java.time.LocalDate;
@@ -92,9 +93,9 @@ class UserControllerTest {
     void shouldUpdateUser() throws Exception {
         UserDTO original = new UserDTO("qwe@rty.com", "qwerty", "Ivan", LocalDate.of(2014, 11, 7));
         User created = createUser(original);
-        UserDTO updated = new UserDTO("new@example.com", "newlogin", "Petr", LocalDate.of(2000, 1, 1));
+        UserUpdateDTO updated = new UserUpdateDTO(created.getId(), "new@example.com", "newlogin", "Petr", LocalDate.of(2000, 1, 1));
 
-        mockMvc.perform(put("/users/{id}", created.getId())
+        mockMvc.perform(put("/users")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(updated)))
                 .andExpect(status().isOk())
@@ -103,6 +104,27 @@ class UserControllerTest {
                 .andExpect(jsonPath("$.login").value(updated.login()))
                 .andExpect(jsonPath("$.name").value(updated.name()))
                 .andExpect(jsonPath("$.birthday").value(updated.birthday().toString()));
+    }
+
+    @Test
+    void shouldRejectUpdateWithUnknownId() throws Exception {
+        UserUpdateDTO dto = new UserUpdateDTO(9999L, "user@example.com", "login", "Name", LocalDate.of(2000, 1, 1));
+
+        mockMvc.perform(put("/users")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dto)))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void shouldRejectUpdateWithoutId() throws Exception {
+        UserUpdateDTO dto = new UserUpdateDTO(null, "user@example.com", "login", "Name", LocalDate.of(2000, 1, 1));
+
+        mockMvc.perform(put("/users")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dto)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.details[0].field").value("id"));
     }
 
     @Test

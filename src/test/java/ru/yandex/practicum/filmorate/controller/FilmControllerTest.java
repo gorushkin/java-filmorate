@@ -9,6 +9,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MvcResult;
 import ru.yandex.practicum.filmorate.dto.FilmDTO;
+import ru.yandex.practicum.filmorate.dto.FilmUpdateDTO;
 
 import java.time.LocalDate;
 
@@ -106,19 +107,42 @@ class FilmControllerTest {
 
         Film created = createFilm(original);
 
-        FilmDTO updated = new FilmDTO(
+        FilmUpdateDTO updated = new FilmUpdateDTO(
+                created.getId(),
                 "Interstellar Updated",
                 "Updated description",
                 LocalDate.of(2014, 11, 7),
                 180
         );
 
-        mockMvc.perform(put("/films/{id}", created.getId())
+        mockMvc.perform(put("/films")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(updated)))
                 .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(created.getId()))
                 .andExpect(jsonPath("$.name").value(updated.name()))
                 .andExpect(jsonPath("$.duration").value(updated.duration()));
+    }
+
+    @Test
+    void shouldRejectUpdateWithUnknownId() throws Exception {
+        FilmUpdateDTO dto = new FilmUpdateDTO(9999L, "Film", "Description", LocalDate.of(2000, 1, 1), 100);
+
+        mockMvc.perform(put("/films")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dto)))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void shouldRejectUpdateWithoutId() throws Exception {
+        FilmUpdateDTO dto = new FilmUpdateDTO(null, "Film", "Description", LocalDate.of(2000, 1, 1), 100);
+
+        mockMvc.perform(put("/films")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dto)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.details[0].field").value("id"));
     }
 
     @Test
