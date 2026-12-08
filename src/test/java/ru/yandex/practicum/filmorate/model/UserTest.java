@@ -5,6 +5,7 @@ import lombok.Data;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import ru.yandex.practicum.filmorate.exception.ValidationException;
+import ru.yandex.practicum.filmorate.validator.UserValidator;
 
 import java.time.LocalDate;
 
@@ -30,13 +31,13 @@ public class UserTest {
     }
 
     @Test
-    public void shouldFailCreationUser() {
+    public void shouldRejectInvalidUserData() {
         for (TestCase testCase : datalist) {
             TestCaseData data = testCase.data;
 
             Assertions.assertThrows(
                     ValidationException.class,
-                    () -> User.of(data.id, data.name, data.email, data.login, data.birthday),
+                    () -> UserValidator.validate(data.email, data.login, data.birthday),
                     testCase.name()
             );
         }
@@ -52,6 +53,7 @@ public class UserTest {
 
     @Test
     public void shouldAcceptBirthdayTodayAndUseLoginForBlankNameOnUpdate() {
+        UserValidator.validate("user@example.com", "newLogin", LocalDate.now());
         User user = User.of(1, "Name", "user@example.com", "login", LocalDate.now());
 
         user.updateUser("   ", "user@example.com", "newLogin", LocalDate.now());
@@ -76,22 +78,6 @@ public class UserTest {
         Assertions.assertEquals(newEmail, user.getEmail());
         Assertions.assertEquals(newLogin, user.getLogin());
         Assertions.assertEquals(newBirthday, user.getBirthday());
-    }
-
-    @Test
-    public void shouldFailUpdatingUser() {
-        TestCaseData initUserData = TestCaseData.builder().build();
-        User user = User.of(initUserData.id, initUserData.name, initUserData.email, initUserData.login, initUserData.birthday);
-
-        for (TestCase testCase : datalist) {
-            TestCaseData data = testCase.data;
-
-            Assertions.assertThrows(
-                    ValidationException.class,
-                    () -> user.updateUser(data.name, data.email, data.login, data.birthday),
-                    testCase.name()
-            );
-        }
     }
 
     record TestCase(String name, TestCaseData data) {

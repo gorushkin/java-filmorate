@@ -142,6 +142,22 @@ class FilmControllerTest {
     }
 
     @Test
+    void shouldRejectUpdateWithReleaseDateBeforeCinemaExisted() throws Exception {
+        Film created = createFilm(new FilmDTO("Film", "Description", LocalDate.of(2000, 1, 1), 100));
+        FilmUpdateDTO update = new FilmUpdateDTO(created.getId(), "Changed", "Description",
+                LocalDate.of(1895, 12, 27), 100);
+
+        mockMvc.perform(put("/films")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(update)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.details[0].field").value("releaseDate"));
+
+        mockMvc.perform(get("/films"))
+                .andExpect(jsonPath("$[0].name").value("Film"));
+    }
+
+    @Test
     void shouldRejectUpdateWithUnknownId() throws Exception {
         FilmUpdateDTO dto = new FilmUpdateDTO(9999L, "Film", "Description", LocalDate.of(2000, 1, 1), 100);
 

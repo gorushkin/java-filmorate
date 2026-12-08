@@ -8,6 +8,7 @@ import ru.yandex.practicum.filmorate.dto.UserUpdateDTO;
 import ru.yandex.practicum.filmorate.exception.EntityType;
 import ru.yandex.practicum.filmorate.exception.NotFoundEntityException;
 import ru.yandex.practicum.filmorate.model.User;
+import ru.yandex.practicum.filmorate.validator.UserValidator;
 
 import java.util.Collection;
 import java.util.HashMap;
@@ -39,6 +40,7 @@ public class UserController {
 
     @PostMapping
     public User createUser(@Valid  @RequestBody UserDTO dto) {
+        UserValidator.validate(dto.email(), dto.login(), dto.birthday());
         User user = User.of(getNextId(),
                 dto.name(),
                 dto.email(),
@@ -56,6 +58,7 @@ public class UserController {
     public User updateUser(@Valid @RequestBody UserUpdateDTO dto) {
         User user = getUser(dto.id());
 
+        UserValidator.validate(dto.email(), dto.login(), dto.birthday());
         user.updateUser(dto.name(), dto.email(), dto.login(), dto.birthday());
 
         log.info("Updated user {}", user);
@@ -65,6 +68,7 @@ public class UserController {
 
     @GetMapping
     public Collection<User> getUsers() {
+        log.info("Getting all users");
         return users.values();
     }
 }

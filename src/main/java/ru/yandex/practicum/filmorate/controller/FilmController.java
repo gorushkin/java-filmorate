@@ -8,6 +8,7 @@ import ru.yandex.practicum.filmorate.dto.FilmUpdateDTO;
 import ru.yandex.practicum.filmorate.exception.EntityType;
 import ru.yandex.practicum.filmorate.exception.NotFoundEntityException;
 import ru.yandex.practicum.filmorate.model.Film;
+import ru.yandex.practicum.filmorate.validator.FilmValidator;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -39,6 +40,7 @@ public class FilmController {
 
     @PostMapping
     public Film addFilm(@Valid @RequestBody FilmDTO dto) {
+        FilmValidator.validate(dto.name(), dto.description(), dto.releaseDate(), dto.duration());
         Film film = Film.of(getNextId(),
                 dto.name(),
                 dto.description(),
@@ -56,6 +58,7 @@ public class FilmController {
     public Film updateFilm(@Valid @RequestBody FilmUpdateDTO dto) {
         Film film = getFilm(dto.id());
 
+        FilmValidator.validate(dto.name(), dto.description(), dto.releaseDate(), dto.duration());
         film.updateFilm(dto.name(), dto.description(), dto.releaseDate(), dto.duration());
 
         log.info("Film updated: {}", film);
@@ -65,6 +68,7 @@ public class FilmController {
 
     @GetMapping
     public List<Film> getFilms() {
+        log.info("Getting all films");
         return new ArrayList<>(films.values());
     }
 }

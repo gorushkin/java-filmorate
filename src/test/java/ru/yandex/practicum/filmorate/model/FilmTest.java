@@ -5,6 +5,7 @@ import lombok.Data;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import ru.yandex.practicum.filmorate.exception.ValidationException;
+import ru.yandex.practicum.filmorate.validator.FilmValidator;
 
 import java.time.LocalDate;
 
@@ -32,19 +33,20 @@ public class FilmTest {
 
     @Test
     public void shouldAcceptBoundaryValues() {
+        FilmValidator.validate("Film", "x".repeat(200), LocalDate.of(1895, 12, 28), 1);
         Film film = Film.of(1, "Film", "x".repeat(200), LocalDate.of(1895, 12, 28), 1);
 
         Assertions.assertEquals(200, film.getDescription().length());
     }
 
     @Test
-    public void shouldFailCreationFilm() {
+    public void shouldRejectInvalidFilmData() {
         for (TestCase testCase : testCases) {
             TestCaseData data = testCase.data;
 
             Assertions.assertThrows(
                     ValidationException.class,
-                    () -> Film.of(data.id, data.name, data.description, data.releaseDate, data.duration),
+                    () -> FilmValidator.validate(data.name, data.description, data.releaseDate, data.duration),
                     testCase.name()
             );
         }
@@ -66,22 +68,6 @@ public class FilmTest {
         Assertions.assertEquals(newDescription, film.getDescription());
         Assertions.assertEquals(newReleaseDate, film.getReleaseDate());
         Assertions.assertEquals(newDuration, film.getDuration());
-    }
-
-    @Test
-    public void shouldFailUpdatingFilm() {
-        TestCaseData initFilmData = TestCaseData.builder().build();
-        Film film = Film.of(initFilmData.id, initFilmData.name, initFilmData.description, initFilmData.releaseDate, initFilmData.duration);
-
-        for (TestCase testCase : testCases) {
-            TestCaseData data = testCase.data;
-
-            Assertions.assertThrows(
-                    ValidationException.class,
-                    () -> film.updateFilm(data.name, data.description, data.releaseDate, data.duration),
-                    testCase.name()
-            );
-        }
     }
 
     @Data

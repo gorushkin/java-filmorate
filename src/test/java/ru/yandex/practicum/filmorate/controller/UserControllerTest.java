@@ -125,6 +125,22 @@ class UserControllerTest {
     }
 
     @Test
+    void shouldRejectUpdateWithSpacesInLogin() throws Exception {
+        User created = createUser(new UserDTO("user@example.com", "login", "Name", LocalDate.of(2000, 1, 1)));
+        UserUpdateDTO update = new UserUpdateDTO(created.getId(), "user@example.com", "invalid login",
+                "Changed", LocalDate.of(2000, 1, 1));
+
+        mockMvc.perform(put("/users")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(update)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.details[0].field").value("login"));
+
+        mockMvc.perform(get("/users"))
+                .andExpect(jsonPath("$[0].login").value("login"));
+    }
+
+    @Test
     void shouldRejectUpdateWithUnknownId() throws Exception {
         UserUpdateDTO dto = new UserUpdateDTO(9999L, "user@example.com", "login", "Name", LocalDate.of(2000, 1, 1));
 
