@@ -11,7 +11,7 @@ public interface UserStorage {
 
     List<User> getUsers();
 
-    User addtUser(UserDTO dto);
+    User addUser(UserDTO dto);
 
     User updateUser(UserUpdateDTO dto);
 }

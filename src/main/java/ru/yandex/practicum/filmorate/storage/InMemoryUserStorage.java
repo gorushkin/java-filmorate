@@ -8,6 +8,7 @@ import ru.yandex.practicum.filmorate.exception.NotFoundEntityException;
 import ru.yandex.practicum.filmorate.model.User;
 import ru.yandex.practicum.filmorate.validator.UserValidator;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -27,11 +28,11 @@ public class InMemoryUserStorage implements UserStorage {
 
     @Override
     public List<User> getUsers() {
-        return List.of();
+        return new ArrayList<>(users.values());
     }
 
     @Override
-    public User addtUser(UserDTO dto) {
+    public User addUser(UserDTO dto) {
         UserValidator.validate(dto.email(), dto.login(), dto.birthday());
         User user = User.of(getNextId(), dto.name(), dto.email(), dto.login(), dto.birthday());
         users.put(user.getId(), user);

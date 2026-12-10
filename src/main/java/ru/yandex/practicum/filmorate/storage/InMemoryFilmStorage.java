@@ -22,7 +22,6 @@ public class InMemoryFilmStorage implements FilmStorage {
         if (!films.containsKey(id)) {
             throw new NotFoundEntityException(EntityType.FILM, id);
         }
-
         return films.get(id);
     }
 
@@ -34,22 +33,16 @@ public class InMemoryFilmStorage implements FilmStorage {
     @Override
     public Film addFilm(FilmDTO dto) {
         FilmValidator.validate(dto.name(), dto.description(), dto.releaseDate(), dto.duration());
-
         Film film = Film.of(getNextId(), dto.name(), dto.description(), dto.releaseDate(), dto.duration());
-
         films.put(film.getId(), film);
-
         return film;
     }
 
     @Override
     public Film updateFilm(FilmUpdateDTO dto) {
         Film film = getFilm(dto.id());
-
         FilmValidator.validate(dto.name(), dto.description(), dto.releaseDate(), dto.duration());
-
         film.updateFilm(dto.name(), dto.description(), dto.releaseDate(), dto.duration());
-
         return film;
     }
 
