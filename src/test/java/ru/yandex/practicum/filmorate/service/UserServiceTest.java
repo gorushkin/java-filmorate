@@ -86,26 +86,31 @@ public class UserServiceTest {
     @Test
     void shouldUpdateUser() {
         UserService userService = new UserService(getStorage());
-        UserDTO userDTO = getUserDTO(0);
 
         String newName = "newName";
 
-        User createdUser = userService.createUser(userDTO);
+        User initialUser = userService.createUser(getUserDTO(0));
+        Long initialId = initialUser.getId();
+        String initialEmail = initialUser.getEmail();
+        String initialLogin = initialUser.getLogin();
+        LocalDate initialBirthday = initialUser.getBirthday();
 
         UserUpdateDTO userUpdateDTO = new UserUpdateDTO(
-                createdUser.getId(),
-                userDTO.email(),
-                userDTO.login(),
+                initialUser.getId(),
+                initialUser.getEmail(),
+                initialUser.getLogin(),
                 newName,
-                userDTO.birthday());
+                initialUser.getBirthday());
 
-        User updatedUSer = userService.updateUser(userUpdateDTO);
+        User updatedUser = userService.updateUser(userUpdateDTO);
 
-        Assertions.assertNotNull(updatedUSer);
-        Assertions.assertEquals(newName, updatedUSer.getName());
-        Assertions.assertEquals(userDTO.email(), updatedUSer.getEmail());
-        Assertions.assertEquals(userDTO.login(), updatedUSer.getLogin());
-        Assertions.assertEquals(userDTO.birthday(), updatedUSer.getBirthday());
+        Assertions.assertNotNull(updatedUser);
+        Assertions.assertEquals(initialId, updatedUser.getId());
+        Assertions.assertEquals(newName, updatedUser.getName());
+        Assertions.assertEquals(initialEmail, updatedUser.getEmail());
+        Assertions.assertEquals(initialLogin, updatedUser.getLogin());
+        Assertions.assertEquals(initialBirthday, updatedUser.getBirthday());
+
     }
 
     @Test

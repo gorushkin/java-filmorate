@@ -2,13 +2,14 @@ package ru.yandex.practicum.filmorate.model;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
+
 import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.Set;
 
 @Data
 @AllArgsConstructor()
-public class Film {
+public class Film implements Comparable<Film> {
     private long id;
     private String name;
     private String description;
@@ -37,5 +38,19 @@ public class Film {
 
     public boolean isLiked(Long userId) {
         return likes.contains(userId);
+    }
+
+    private int getLikesCount() {
+        return likes.size();
+    }
+
+    @Override
+    public int compareTo(Film other) {
+        int result = Integer.compare(other.getLikesCount(), getLikesCount());
+
+        return result != 0
+                ? result
+                : Long.compare(id, other.getId());
+
     }
 }

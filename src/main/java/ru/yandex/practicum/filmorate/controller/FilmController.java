@@ -19,7 +19,7 @@ public class FilmController {
     private final FilmService filmService;
 
     @GetMapping("/{filmId}")
-    public Film getFilm(@PathVariable Long filmId) {
+    public Film getFilmById(@PathVariable Long filmId) {
         log.info("Getting film with id: {}", filmId);
         return filmService.getFilmById(filmId);
     }

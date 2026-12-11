@@ -7,6 +7,7 @@ import ru.yandex.practicum.filmorate.dto.FilmUpdateDTO;
 import ru.yandex.practicum.filmorate.exception.EntityType;
 import ru.yandex.practicum.filmorate.exception.NotFoundEntityException;
 import ru.yandex.practicum.filmorate.model.Film;
+import ru.yandex.practicum.filmorate.model.User;
 import ru.yandex.practicum.filmorate.storage.FilmStorage;
 import ru.yandex.practicum.filmorate.validator.FilmValidator;
 
@@ -15,7 +16,8 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class FilmService {
-    final FilmStorage filmStorage;
+    private final FilmStorage filmStorage;
+    private final UserService userService;
 
     public Film getFilmById(Long filmId) {
         var film = filmStorage.getFilmById(filmId);
@@ -41,6 +43,22 @@ public class FilmService {
 
     public List<Film> getAllFilms() {
         return filmStorage.getAllFilms();
+    }
+
+    public void addLike(Long filmId, Long userId) {
+        Film film = getFilmById(filmId);
+        User user = userService.getUserById(userId);
+        film.addLike(user.getId());
+    }
+
+    public void removeLike(Long filmId, Long userId) {
+        Film film = getFilmById(filmId);
+        User user = userService.getUserById(userId);
+        film.removeLike(user.getId());
+    }
+
+    public List<Film> getMostPopularFilms(int count) {
+        return filmStorage.getAllFilms().stream().sorted().limit(count).toList();
     }
 
 }
