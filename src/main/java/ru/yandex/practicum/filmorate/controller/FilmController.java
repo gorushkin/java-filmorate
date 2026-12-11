@@ -63,8 +63,7 @@ public class FilmController {
                     defaultValue = "10"
             ) int count
     ) {
-        System.out.println("count = " + count);
         log.info("Getting most popular films");
-        return filmService.getAllFilms().stream().limit(count).toList();
+        return filmService.getMostPopularFilms(count);
     }
 }

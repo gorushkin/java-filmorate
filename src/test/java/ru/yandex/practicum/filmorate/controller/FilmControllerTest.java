@@ -263,6 +263,31 @@ class FilmControllerTest {
                 .andExpect(jsonPath("$.length()").value(limit));
     }
 
+    @Test
+    void shouldOrderPopularFilmsByLikes() throws Exception {
+        Film film1 = createFilm(dto);
+        Film film2 = createFilm(dto);
+        Film film3 = createFilm(dto);
+
+        User user1 = createUser(user1DTO);
+        User user2 = createUser(user2DTO);
+
+        mockMvc.perform(put("/films/{filmId}/like/{userId}", film1.getId(), user1.getId()))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(put("/films/{filmId}/like/{userId}", film2.getId(), user1.getId()))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(put("/films/{filmId}/like/{userId}", film2.getId(), user2.getId()))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/films/popular?count=1000"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value(film2.getId()))
+                .andExpect(jsonPath("$[1].id").value(film1.getId()))
+                .andExpect(jsonPath("$[2].id").value(film3.getId()));
+    }
+
     private Film createFilm(FilmDTO dto) throws Exception {
         MvcResult result = mockMvc.perform(post("/films")
                         .contentType(MediaType.APPLICATION_JSON)
