@@ -43,4 +43,16 @@ public class FilmController {
         log.info("Getting all films");
         return filmService.getAllFilms();
     }
+
+    @PutMapping("/{filmId}/like/{userId}")
+    public void addLike(@PathVariable Long filmId, @PathVariable Long userId) {
+        log.info("Adding film like id: {} from userId: {}", filmId,  userId);
+        filmService.addLike(filmId, userId);
+    }
+
+    @DeleteMapping("/{filmId}/like/{userId}")
+    public void removeLike(@PathVariable Long filmId, @PathVariable Long userId) {
+        log.info("Removing film like id: {} from userId: {}", filmId,  userId);
+        filmService.removeLike(filmId, userId);
+    }
 }

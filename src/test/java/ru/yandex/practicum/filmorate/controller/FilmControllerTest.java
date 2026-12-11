@@ -1,6 +1,7 @@
 package ru.yandex.practicum.filmorate.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -11,7 +12,9 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import ru.yandex.practicum.filmorate.dto.FilmDTO;
 import ru.yandex.practicum.filmorate.dto.FilmUpdateDTO;
+import ru.yandex.practicum.filmorate.dto.UserDTO;
 import ru.yandex.practicum.filmorate.model.Film;
+import ru.yandex.practicum.filmorate.model.User;
 
 import java.time.LocalDate;
 
@@ -23,6 +26,24 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
 class FilmControllerTest {
+    private final FilmDTO dto = new FilmDTO(
+            "Interstellar",
+            "Science fiction",
+            LocalDate.of(2014, 11, 7),
+            169
+    );
+
+    UserDTO user1DTO = new UserDTO("1e@we.ru",
+            "1login",
+            "name",
+            LocalDate.now()
+    );
+
+    UserDTO user2DTO = new UserDTO("2e@we.ru",
+            "2login",
+            "name",
+            LocalDate.now()
+    );
 
     @Autowired
     private MockMvc mockMvc;
@@ -32,13 +53,6 @@ class FilmControllerTest {
 
     @Test
     void shouldCreateFilm() throws Exception {
-        FilmDTO dto = new FilmDTO(
-                "Interstellar",
-                "Science fiction",
-                LocalDate.of(2014, 11, 7),
-                169
-        );
-
         mockMvc.perform(post("/films")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(dto)))
@@ -180,13 +194,6 @@ class FilmControllerTest {
 
     @Test
     void shouldGetFilms() throws Exception {
-        FilmDTO dto = new FilmDTO(
-                "Interstellar",
-                "Science fiction",
-                LocalDate.of(2014, 11, 7),
-                169
-        );
-
         Film film = createFilm(dto);
 
         mockMvc.perform(get("/films"))
@@ -194,6 +201,36 @@ class FilmControllerTest {
                 .andExpect(jsonPath("$").isArray())
                 .andExpect(jsonPath("$[0].id").value(film.getId()))
                 .andExpect(jsonPath("$[0].name").value(dto.name()));
+    }
+
+    @Test
+    void shouldAddAndRemoveLike() throws Exception {
+        Film film = createFilm(dto);
+        User user1 = createUser(user1DTO);
+        User user2 = createUser(user2DTO);
+
+        mockMvc.perform(put("/films/{filmId}/like/{userId}", film.getId(), user1.getId()))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(put("/films/{filmId}/like/{userId}", film.getId(), user2.getId()))
+                .andExpect(status().isOk());
+
+        var result1 = mockMvc.perform(get("/films/{filmId}", film.getId())).andExpect(status().isOk()).andReturn();
+
+        var parsedResult1 = objectMapper.readValue(result1.getResponse().getContentAsString(), Film.class);
+
+        Assertions.assertTrue(parsedResult1.isLiked(user1.getId()));
+        Assertions.assertTrue(parsedResult1.isLiked(user2.getId()));
+
+        mockMvc.perform(delete("/films/{filmId}/like/{userId}", film.getId(), user1.getId()))
+                .andExpect(status().isOk());
+
+        var result2 = mockMvc.perform(get("/films/{filmId}", film.getId())).andExpect(status().isOk()).andReturn();
+
+        var parsedResult2 = objectMapper.readValue(result2.getResponse().getContentAsString(), Film.class);
+
+        Assertions.assertFalse(parsedResult2.isLiked(user1.getId()));
+        Assertions.assertTrue(parsedResult2.isLiked(user2.getId()));
     }
 
     private Film createFilm(FilmDTO dto) throws Exception {
@@ -206,6 +243,19 @@ class FilmControllerTest {
         return objectMapper.readValue(
                 result.getResponse().getContentAsString(),
                 Film.class
+        );
+    }
+
+    private User createUser(UserDTO dto) throws Exception {
+        MvcResult result = mockMvc.perform(post("/users")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dto)))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        return objectMapper.readValue(
+                result.getResponse().getContentAsString(),
+                User.class
         );
     }
 }
