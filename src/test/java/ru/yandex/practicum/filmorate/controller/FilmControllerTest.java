@@ -296,6 +296,14 @@ class FilmControllerTest {
                 .andExpect(jsonPath("$.details[0].field").value("count"));
     }
 
+    @Test
+    void shouldRejectNonNumericCount() throws Exception {
+        mockMvc.perform(get("/films/popular?count=abc"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Invalid request parameter: count"))
+                .andExpect(jsonPath("$.details[0].field").value("count"));
+    }
+
     private Film createFilm(FilmDTO dto) throws Exception {
         MvcResult result = mockMvc.perform(post("/films")
                         .contentType(MediaType.APPLICATION_JSON)

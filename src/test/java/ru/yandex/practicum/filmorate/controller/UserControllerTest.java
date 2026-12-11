@@ -34,6 +34,13 @@ class UserControllerTest {
     @Autowired
     private ObjectMapper objectMapper;
 
+    @Test
+    void shouldRejectNonNumericUserId() throws Exception {
+        mockMvc.perform(get("/users/abc"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.details[0].field").value("userId"));
+    }
+
     private UserDTO getUserDTO(int index) {
         return new UserDTO(
                 index + "qwe@rty.com",
