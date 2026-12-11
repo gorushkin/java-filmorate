@@ -65,5 +65,9 @@ public class UserController {
         userService.removeFriend(userId, friendId);
     }
 
-//    GET /users/{id}/friends/common/{otherId}
+    @GetMapping("/{userId}/friends/common/{otherId}")
+    public List<User> getCommonFriends(@PathVariable Long userId, @PathVariable Long otherId) {
+        log.info("Getting common friends by user {}", userId);
+        return userService.getCommonFriends(userId, otherId);
+    }
 }

@@ -37,14 +37,37 @@ class UserControllerTest {
     private UserDTO getUserDTO(int index) {
         return new UserDTO(
                 index + "qwe@rty.com",
-                "qwerty" + index,
-                "Ivan" + index,
+                index + "_login",
+                index + "_Ivan",
+                LocalDate.of(2014, 11, 7)
+        );
+    }
+
+    private UserDTO getUserDTO(String prefix) {
+        return new UserDTO(
+                prefix + "qwe@rty.com",
+                prefix + "_qwerty",
+                prefix + "_Ivan",
                 LocalDate.of(2014, 11, 7)
         );
     }
 
     private UserDTO getUserDTO() {
         return getUserDTO(0);
+    }
+
+    private List<UserDTO> getUserDTOs(int start, int count) {
+        List<UserDTO> userDTOs = new ArrayList<>();
+
+        for (int i = start; i < count + start; i++) {
+            userDTOs.add(getUserDTO(i));
+        }
+
+        return userDTOs;
+    }
+
+    private List<UserDTO> getUserDTOs(int count) {
+        return getUserDTOs(0, count);
     }
 
     @Test
@@ -189,16 +212,11 @@ class UserControllerTest {
 
     @Test
     void shouldAddFriendSuccessfully() throws Exception {
-        UserDTO userDTO = getUserDTO();
-        UserDTO friend1DTO = getUserDTO(1);
-        UserDTO friend2DTO = getUserDTO(2);
-        UserDTO friend3DTO = getUserDTO(3);
+        User user = createUser(getUserDTO());
 
-        User user = createUser(userDTO);
+        List<User> friends = createFriends(getUserDTOs(3), mockMvc);
 
-        List<UserDTO> friendDTOs = new ArrayList<>(List.of(friend1DTO, friend2DTO, friend3DTO));
-
-        List<User> friends = addFriends(user, friendDTOs, mockMvc);
+        addFriendsToUser(user, friends, mockMvc);
 
         mockMvc.perform(get("/users/{id}/friends", user.getId()))
                 .andExpect(status().isOk())
@@ -216,16 +234,10 @@ class UserControllerTest {
 
     @Test
     void shouldRemoveUserFriendSuccessfully() throws Exception {
-        UserDTO userDTO = getUserDTO();
-        UserDTO friend1DTO = getUserDTO(1);
-        UserDTO friend2DTO = getUserDTO(2);
-        UserDTO friend3DTO = getUserDTO(3);
+        User user = createUser(getUserDTO());
 
-        User user = createUser(userDTO);
-
-        List<UserDTO> friendDTOs = new ArrayList<>(List.of(friend1DTO, friend2DTO, friend3DTO));
-
-        List<User> friends = addFriends(user, friendDTOs, mockMvc);
+        List<User> friends = createFriends(getUserDTOs(3), mockMvc);
+        addFriendsToUser(user, friends, mockMvc);
 
         User friendToDelete = friends.getFirst();
 
@@ -241,20 +253,51 @@ class UserControllerTest {
                         .toList(), mockMvc);
     }
 
-    private List<User> addFriends(User user, List<UserDTO> friendDTOs, MockMvc mockMvc) throws Exception {
-        List<User> friends = friendDTOs.stream().map(d -> {
+    @Test
+    void shouldReturnCommonFriendsSuccessfully() throws Exception {
+        User user1 = createUser(getUserDTO("user1"));
+        User user2 = createUser(getUserDTO("user2"));
+
+        List<User> user1Friends = createFriends(getUserDTOs(0, 3), mockMvc);
+        List<User> user2Friends = createFriends(getUserDTOs(3, 3), mockMvc);
+        List<User> commonFriends = createFriends(getUserDTOs(6, 3), mockMvc);
+
+        addFriendsToUser(user1, user1Friends, mockMvc);
+        addFriendsToUser(user1, commonFriends, mockMvc);
+
+        addFriendsToUser(user2, user2Friends, mockMvc);
+        addFriendsToUser(user2, commonFriends, mockMvc);
+
+        MvcResult result = mockMvc.perform(get("/users/{userId}/friends/common/{otherId}", user1.getId(), user2.getId()))
+                .andExpect(status().isOk()).andReturn();
+
+        List<User> actualFriends = objectMapper.readValue(
+                result.getResponse().getContentAsString(),
+                new TypeReference<>() {
+                }
+        );
+
+        assertThat(actualFriends)
+                .extracting(User::getId)
+                .containsExactlyInAnyOrderElementsOf(commonFriends.stream().map(User::getId).toList());
+
+    }
+
+    private List<User> createFriends(List<UserDTO> friendDTOs, MockMvc mockMvc) {
+        return friendDTOs.stream().map(d -> {
             try {
                 return createUser(d);
             } catch (Exception e) {
                 throw new RuntimeException(e);
             }
         }).toList();
+    }
 
+
+    private void addFriendsToUser(User user, List<User> friends, MockMvc mockMvc) throws Exception {
         for (User friend : friends) {
             mockMvc.perform(put(String.format("/users/%d/friends/%d", user.getId(), friend.getId())));
         }
-
-        return friends;
     }
 
     private void compareGettingFriendsResults(User user, List<Long> friendsIds, MockMvc mockMvc) throws Exception {
@@ -265,7 +308,7 @@ class UserControllerTest {
 
         List<User> actualFriends = objectMapper.readValue(
                 result.getResponse().getContentAsString(),
-                new TypeReference<List<User>>() {
+                new TypeReference<>() {
                 }
         );
 
