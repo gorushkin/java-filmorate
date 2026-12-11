@@ -5,7 +5,9 @@ import org.springframework.stereotype.Service;
 import ru.yandex.practicum.filmorate.dto.FilmDTO;
 import ru.yandex.practicum.filmorate.dto.FilmUpdateDTO;
 import ru.yandex.practicum.filmorate.exception.EntityType;
+import ru.yandex.practicum.filmorate.exception.FieldError;
 import ru.yandex.practicum.filmorate.exception.NotFoundEntityException;
+import ru.yandex.practicum.filmorate.exception.ValidationException;
 import ru.yandex.practicum.filmorate.model.Film;
 import ru.yandex.practicum.filmorate.model.User;
 import ru.yandex.practicum.filmorate.storage.FilmStorage;
@@ -58,6 +60,13 @@ public class FilmService {
     }
 
     public List<Film> getMostPopularFilms(int count) {
+        if (count < 0) {
+            throw new ValidationException(
+                    List.of(new FieldError("count", "count must not be negative")),
+                    "Invalid request parameter: count"
+            );
+        }
+
         return filmStorage.getAllFilms().stream().sorted().limit(count).toList();
     }
 }

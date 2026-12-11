@@ -288,6 +288,14 @@ class FilmControllerTest {
                 .andExpect(jsonPath("$[2].id").value(film3.getId()));
     }
 
+    @Test
+    void shouldHandleNegativeCountProperly() throws Exception {
+        mockMvc.perform(get("/films/popular?count=-1000"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Invalid request parameter: count"))
+                .andExpect(jsonPath("$.details[0].field").value("count"));
+    }
+
     private Film createFilm(FilmDTO dto) throws Exception {
         MvcResult result = mockMvc.perform(post("/films")
                         .contentType(MediaType.APPLICATION_JSON)

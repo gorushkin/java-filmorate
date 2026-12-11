@@ -6,7 +6,11 @@ public class ValidationException extends BaseException {
     List<FieldError> errors;
 
     public ValidationException(List<FieldError> errors, EntityType entity) {
-        super("Validation failed in entity: " + entity);
+        this(errors, "Validation failed in entity: " + entity);
+    }
+
+    public ValidationException(List<FieldError> errors, String message) {
+        super(message);
         this.errors = errors;
     }
 }
