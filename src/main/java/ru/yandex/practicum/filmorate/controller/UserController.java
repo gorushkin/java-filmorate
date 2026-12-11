@@ -3,6 +3,7 @@ package ru.yandex.practicum.filmorate.controller;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import ru.yandex.practicum.filmorate.dto.UserDTO;
 import ru.yandex.practicum.filmorate.dto.UserUpdateDTO;
@@ -45,6 +46,7 @@ public class UserController {
     }
 
     @PutMapping("/{userId}/friends/{friendId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     public void addUserFriend(@PathVariable Long userId, @PathVariable Long friendId) {
         log.info("Adding friend {} to user {}", friendId, userId);
         userService.addFriend(userId, friendId);
@@ -55,4 +57,13 @@ public class UserController {
         log.info("Getting friends by user {}", userId);
         return userService.getFriends(userId);
     }
+
+    @DeleteMapping("/{userId}/friends/{friendId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void removeUserFriend(@PathVariable Long userId, @PathVariable Long friendId) {
+        log.info("Remove friend {} to user {}", friendId, userId);
+        userService.removeFriend(userId, friendId);
+    }
+
+//    GET /users/{id}/friends/common/{otherId}
 }

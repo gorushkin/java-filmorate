@@ -198,6 +198,50 @@ class UserControllerTest {
 
         List<UserDTO> friendDTOs = new ArrayList<>(List.of(friend1DTO, friend2DTO, friend3DTO));
 
+        List<User> friends = addFriends(user, friendDTOs, mockMvc);
+
+        mockMvc.perform(get("/users/{id}/friends", user.getId()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray())
+                .andExpect(jsonPath("$.length()").value(friends.size()))
+                .andExpect(jsonPath("$[*].id").value(
+                        containsInAnyOrder(2, 3, 4)
+                ));
+
+        compareGettingFriendsResults(user,
+                friends.stream()
+                        .map(User::getId)
+                        .toList(), mockMvc);
+    }
+
+    @Test
+    void shouldRemoveUserFriendSuccessfully() throws Exception {
+        UserDTO userDTO = getUserDTO();
+        UserDTO friend1DTO = getUserDTO(1);
+        UserDTO friend2DTO = getUserDTO(2);
+        UserDTO friend3DTO = getUserDTO(3);
+
+        User user = createUser(userDTO);
+
+        List<UserDTO> friendDTOs = new ArrayList<>(List.of(friend1DTO, friend2DTO, friend3DTO));
+
+        List<User> friends = addFriends(user, friendDTOs, mockMvc);
+
+        User friendToDelete = friends.getFirst();
+
+        mockMvc
+                .perform(delete("/users/{id}/friends/{friendId}", user.getId(), friendToDelete.getId()))
+                .andExpect(status().isNoContent())
+                .andReturn();
+
+        compareGettingFriendsResults(user,
+                friends.stream()
+                        .map(User::getId)
+                        .filter(id -> !id.equals(friendToDelete.getId()))
+                        .toList(), mockMvc);
+    }
+
+    private List<User> addFriends(User user, List<UserDTO> friendDTOs, MockMvc mockMvc) throws Exception {
         List<User> friends = friendDTOs.stream().map(d -> {
             try {
                 return createUser(d);
@@ -210,15 +254,10 @@ class UserControllerTest {
             mockMvc.perform(put(String.format("/users/%d/friends/%d", user.getId(), friend.getId())));
         }
 
-        mockMvc.perform(get("/users/{id}/friends", user.getId()))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$").isArray())
-                .andExpect(jsonPath("$.length()").value(friends.size()))
-                .andExpect(jsonPath("$[*].id").value(
-                        containsInAnyOrder(2, 3, 4)
-                ));
+        return friends;
+    }
 
-
+    private void compareGettingFriendsResults(User user, List<Long> friendsIds, MockMvc mockMvc) throws Exception {
         MvcResult result = mockMvc
                 .perform(get("/users/{id}/friends", user.getId()))
                 .andExpect(status().isOk())
@@ -232,11 +271,7 @@ class UserControllerTest {
 
         assertThat(actualFriends)
                 .extracting(User::getId)
-                .containsExactlyInAnyOrderElementsOf(
-                        friends.stream()
-                                .map(User::getId)
-                                .toList()
-                );
+                .containsExactlyInAnyOrderElementsOf(friendsIds);
     }
 
     private User createUser(UserDTO dto) throws Exception {
