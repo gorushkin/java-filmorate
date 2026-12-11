@@ -5,13 +5,14 @@ import ru.yandex.practicum.filmorate.dto.FilmUpdateDTO;
 import ru.yandex.practicum.filmorate.model.Film;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface FilmStorage {
-    Film getFilm(long id);
+    Optional<Film> getFilmById(long id);
 
-    List<Film> getFilms();
+    List<Film> getAllFilms();
 
     Film addFilm(FilmDTO dto);
 
-    Film updateFilm(FilmUpdateDTO dto);
+    Film updateFilm(Film film, FilmUpdateDTO dto);
 }

@@ -16,7 +16,7 @@ public class InMemoryUserStorageTest {
     private final UserDTO dto = new UserDTO(email, login, name, birthDate);
 
     @Test
-    public void userStorage() {
+    public void userCreateEmptyStorage() {
         InMemoryUserStorage inMemoryUserStorage = new InMemoryUserStorage();
         List<User> users = inMemoryUserStorage.getAllUsers();
         Assertions.assertTrue(users.isEmpty());
@@ -28,7 +28,7 @@ public class InMemoryUserStorageTest {
         User user = inMemoryUserStorage.addUser(dto);
         List<User> users = inMemoryUserStorage.getAllUsers();
         Assertions.assertFalse(users.isEmpty());
-        Assertions.assertTrue(inMemoryUserStorage.getAllUsers().contains(user));
+        Assertions.assertTrue(users.contains(user));
     }
 
 
@@ -39,8 +39,7 @@ public class InMemoryUserStorageTest {
         User user2 = inMemoryUserStorage.addUser(dto);
         List<User> users = inMemoryUserStorage.getAllUsers();
         Assertions.assertFalse(users.isEmpty());
-
-        Assertions.assertTrue(inMemoryUserStorage.getAllUsers().contains(user1));
-        Assertions.assertTrue(inMemoryUserStorage.getAllUsers().contains(user2));
+        Assertions.assertTrue(users.contains(user1));
+        Assertions.assertTrue(users.contains(user2));
     }
 }

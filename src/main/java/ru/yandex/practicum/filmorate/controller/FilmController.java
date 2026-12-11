@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.*;
 import ru.yandex.practicum.filmorate.dto.FilmDTO;
 import ru.yandex.practicum.filmorate.dto.FilmUpdateDTO;
 import ru.yandex.practicum.filmorate.model.Film;
-import ru.yandex.practicum.filmorate.storage.FilmStorage;
+import ru.yandex.practicum.filmorate.service.FilmService;
 
 import java.util.List;
 
@@ -16,24 +16,24 @@ import java.util.List;
 @RequestMapping("/films")
 @RequiredArgsConstructor
 public class FilmController {
-    final FilmStorage filmStorage;
+    private final FilmService filmService;
 
     @GetMapping("/{filmId}")
     public Film getFilm(@PathVariable Long filmId) {
         log.info("Getting film with id: {}", filmId);
-        return filmStorage.getFilm(filmId);
+        return filmService.getFilmById(filmId);
     }
 
     @PostMapping
     public Film addFilm(@Valid @RequestBody FilmDTO dto) {
-        Film film = filmStorage.addFilm(dto);
+        Film film = filmService.addFilm(dto);
         log.info("Film added: {}", film);
         return film;
     }
 
     @PutMapping
     public Film updateFilm(@Valid @RequestBody FilmUpdateDTO dto) {
-        Film film = filmStorage.updateFilm(dto);
+        Film film = filmService.updateFilm(dto);
         log.info("Film updated: {}", film);
         return film;
     }
@@ -41,6 +41,6 @@ public class FilmController {
     @GetMapping
     public List<Film> getFilms() {
         log.info("Getting all films");
-        return filmStorage.getFilms();
+        return filmService.getAllFilms();
     }
 }
