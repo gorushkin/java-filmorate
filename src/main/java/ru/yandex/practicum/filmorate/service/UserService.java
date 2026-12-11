@@ -1,6 +1,6 @@
 package ru.yandex.practicum.filmorate.service;
 
-import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import ru.yandex.practicum.filmorate.dto.UserDTO;
 import ru.yandex.practicum.filmorate.dto.UserUpdateDTO;
@@ -13,9 +13,13 @@ import ru.yandex.practicum.filmorate.validator.UserValidator;
 import java.util.List;
 
 @Service
-@RequiredArgsConstructor
 public class UserService {
-    final UserStorage userStorage;
+    private final UserStorage userStorage;
+
+    @Autowired
+    public UserService(UserStorage userStorage) {
+        this.userStorage = userStorage;
+    }
 
     public User createUser(UserDTO dto) {
         UserValidator.validate(dto.email(), dto.login(), dto.birthday());
