@@ -46,13 +46,25 @@ public class FilmController {
 
     @PutMapping("/{filmId}/like/{userId}")
     public void addLike(@PathVariable Long filmId, @PathVariable Long userId) {
-        log.info("Adding film like id: {} from userId: {}", filmId,  userId);
+        log.info("Adding film like id: {} from userId: {}", filmId, userId);
         filmService.addLike(filmId, userId);
     }
 
     @DeleteMapping("/{filmId}/like/{userId}")
     public void removeLike(@PathVariable Long filmId, @PathVariable Long userId) {
-        log.info("Removing film like id: {} from userId: {}", filmId,  userId);
+        log.info("Removing film like id: {} from userId: {}", filmId, userId);
         filmService.removeLike(filmId, userId);
+    }
+
+    @GetMapping("/popular")
+    public List<Film> getMostPopularFilms(
+            @RequestParam(
+                    required = false,
+                    defaultValue = "10"
+            ) int count
+    ) {
+        System.out.println("count = " + count);
+        log.info("Getting most popular films");
+        return filmService.getAllFilms().stream().limit(count).toList();
     }
 }

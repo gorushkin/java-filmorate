@@ -233,6 +233,36 @@ class FilmControllerTest {
         Assertions.assertTrue(parsedResult2.isLiked(user2.getId()));
     }
 
+    @Test
+    void shouldReturnTheMostPopularFilmsWithQuery() throws Exception {
+        int size = 15;
+        int limit = 5;
+
+        for (int i = 0; i < size; i++) {
+            createFilm(dto);
+        }
+
+        mockMvc.perform(get("/films/popular?count={count}", limit))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray())
+                .andExpect(jsonPath("$.length()").value(limit));
+    }
+
+    @Test
+    void shouldReturnTheMostPopularFilmsWithoutQuery() throws Exception {
+        int size = 15;
+        int limit = 10;
+
+        for (int i = 0; i < size; i++) {
+            createFilm(dto);
+        }
+
+        mockMvc.perform(get("/films/popular"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray())
+                .andExpect(jsonPath("$.length()").value(limit));
+    }
+
     private Film createFilm(FilmDTO dto) throws Exception {
         MvcResult result = mockMvc.perform(post("/films")
                         .contentType(MediaType.APPLICATION_JSON)

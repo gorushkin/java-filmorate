@@ -60,5 +60,4 @@ public class FilmService {
     public List<Film> getMostPopularFilms(int count) {
         return filmStorage.getAllFilms().stream().sorted().limit(count).toList();
     }
-
 }
