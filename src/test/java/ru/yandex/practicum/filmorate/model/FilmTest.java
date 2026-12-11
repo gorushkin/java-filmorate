@@ -16,6 +16,10 @@ public class FilmTest {
         return Film.of(id, name, description, releaseDate, duration);
     }
 
+    private Film getFilm(long id) {
+        return Film.of(id, name, description, releaseDate, duration);
+    }
+
     @Test
     public void shouldCreateFilm() {
         Film film = Film.of(id, name, description, releaseDate, duration);
@@ -67,5 +71,33 @@ public class FilmTest {
 
         Assertions.assertFalse(film.isLiked(userId1));
         Assertions.assertTrue(film.isLiked(userId2));
+    }
+
+    @Test
+    void shouldCompareFilms() {
+        Film film1 = getFilm(1);
+        Film film2 = getFilm(2);
+
+        long user1Id = 1L;
+        long user2Id = 2L;
+        long user3Id = 3L;
+        long user4Id = 4L;
+
+        Assertions.assertEquals(-1, film1.compareTo(film2));
+
+        film2.addLike(user1Id);
+        Assertions.assertEquals(1, film1.compareTo(film2));
+
+        film1.addLike(user1Id);
+        Assertions.assertEquals(-1, film1.compareTo(film2));
+
+        film2.addLike(user2Id);
+        film2.addLike(user2Id);
+        Assertions.assertEquals(1, film1.compareTo(film2));
+
+        film1.addLike(user3Id);
+        film1.addLike(user4Id);
+        Assertions.assertEquals(-1, film1.compareTo(film2));
+
     }
 }
