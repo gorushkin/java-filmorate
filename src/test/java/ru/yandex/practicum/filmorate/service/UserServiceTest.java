@@ -3,6 +3,8 @@ package ru.yandex.practicum.filmorate.service;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import ru.yandex.practicum.filmorate.dto.UserDTO;
+import ru.yandex.practicum.filmorate.dto.UserUpdateDTO;
+import ru.yandex.practicum.filmorate.exception.NotFoundEntityException;
 import ru.yandex.practicum.filmorate.model.User;
 import ru.yandex.practicum.filmorate.storage.InMemoryUserStorage;
 import ru.yandex.practicum.filmorate.storage.UserStorage;
@@ -11,6 +13,8 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class UserServiceTest {
     private UserDTO getUserDTO(int index) {
@@ -76,9 +80,7 @@ public class UserServiceTest {
     @Test
     void shouldRejectUserNotFound() {
         UserService userService = new UserService(getStorage());
-
-//        assertThrows()
-
+        assertThrows(NotFoundEntityException.class, () -> userService.getUserById(1));
     }
 
     @Test
@@ -86,13 +88,39 @@ public class UserServiceTest {
         UserService userService = new UserService(getStorage());
         UserDTO userDTO = getUserDTO(0);
 
+        String newName = "newName";
+
         User createdUser = userService.createUser(userDTO);
 
-        Assertions.assertNotNull(createdUser);
-        Assertions.assertEquals(userDTO.name(), createdUser.getName());
-        Assertions.assertEquals(userDTO.email(), createdUser.getEmail());
-        Assertions.assertEquals(userDTO.login(), createdUser.getLogin());
-        Assertions.assertEquals(userDTO.birthday(), createdUser.getBirthday());
+        UserUpdateDTO userUpdateDTO = new UserUpdateDTO(
+                createdUser.getId(),
+                userDTO.email(),
+                userDTO.login(),
+                newName,
+                userDTO.birthday());
+
+        User updatedUSer = userService.updateUser(userUpdateDTO);
+
+        Assertions.assertNotNull(updatedUSer);
+        Assertions.assertEquals(newName, updatedUSer.getName());
+        Assertions.assertEquals(userDTO.email(), updatedUSer.getEmail());
+        Assertions.assertEquals(userDTO.login(), updatedUSer.getLogin());
+        Assertions.assertEquals(userDTO.birthday(), updatedUSer.getBirthday());
+    }
+
+    @Test
+    void shouldRejectUserNotFoundDuringUpdatingIfUserNotExist() {
+        UserService userService = new UserService(getStorage());
+
+        UserDTO userDTO = getUserDTO(0);
+
+        UserUpdateDTO userUpdateDTO = new UserUpdateDTO(1L,
+                userDTO.email(),
+                userDTO.login(),
+                userDTO.name(),
+                userDTO.birthday());
+
+        assertThrows(NotFoundEntityException.class, () -> userService.updateUser(userUpdateDTO));
     }
 
 
