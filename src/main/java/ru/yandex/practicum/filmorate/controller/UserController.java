@@ -7,9 +7,10 @@ import org.springframework.web.bind.annotation.*;
 import ru.yandex.practicum.filmorate.dto.UserDTO;
 import ru.yandex.practicum.filmorate.dto.UserUpdateDTO;
 import ru.yandex.practicum.filmorate.model.User;
+import ru.yandex.practicum.filmorate.service.UserService;
 import ru.yandex.practicum.filmorate.storage.UserStorage;
 
-import java.util.Collection;
+import java.util.List;
 
 @Slf4j
 @RestController
@@ -17,6 +18,7 @@ import java.util.Collection;
 @RequiredArgsConstructor
 public class UserController {
     final UserStorage userStorage;
+    final UserService userService;
 
     @GetMapping("/{userId}")
     private User getUser(@PathVariable Long userId) {
@@ -39,8 +41,20 @@ public class UserController {
     }
 
     @GetMapping
-    public Collection<User> getUsers() {
+    public List<User> getUsers() {
         log.info("Getting all users");
         return userStorage.getUsers();
+    }
+
+    @PutMapping("/{userId}/friends/{friendId}")
+    public void addUserFriend(@PathVariable Long userId, @PathVariable Long friendId) {
+        log.info("Adding friend {} to user {}", friendId, userId);
+        userService.addFriend(userId, friendId);
+    }
+
+    @GetMapping("/{userId}/friends")
+    public List<User> getUserFriends(@PathVariable Long userId) {
+        log.info("Getting friends by user {}", userId);
+        return userService.getFriends(userId);
     }
 }

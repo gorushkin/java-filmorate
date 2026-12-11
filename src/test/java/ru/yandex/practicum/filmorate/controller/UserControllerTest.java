@@ -1,5 +1,6 @@
 package ru.yandex.practicum.filmorate.controller;
 
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,7 +15,11 @@ import ru.yandex.practicum.filmorate.dto.UserUpdateDTO;
 import ru.yandex.practicum.filmorate.model.User;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -29,14 +34,22 @@ class UserControllerTest {
     @Autowired
     private ObjectMapper objectMapper;
 
-    @Test
-    void shouldCreateUser() throws Exception {
-        UserDTO dto = new UserDTO(
-                "qwe@rty.com",
-                "qwerty",
-                "Ivan",
+    private UserDTO getUserDTO(int index) {
+        return new UserDTO(
+                index + "qwe@rty.com",
+                "qwerty" + index,
+                "Ivan" + index,
                 LocalDate.of(2014, 11, 7)
         );
+    }
+
+    private UserDTO getUserDTO() {
+        return getUserDTO(0);
+    }
+
+    @Test
+    void shouldCreateUser() throws Exception {
+        UserDTO dto = getUserDTO();
 
         mockMvc.perform(post("/users")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -109,7 +122,7 @@ class UserControllerTest {
 
     @Test
     void shouldUpdateUser() throws Exception {
-        UserDTO original = new UserDTO("qwe@rty.com", "qwerty", "Ivan", LocalDate.of(2014, 11, 7));
+        UserDTO original = getUserDTO();
         User created = createUser(original);
         UserUpdateDTO updated = new UserUpdateDTO(created.getId(), "new@example.com", "newlogin", "Petr", LocalDate.of(2000, 1, 1));
 
@@ -163,7 +176,7 @@ class UserControllerTest {
 
     @Test
     void shouldGetUsers() throws Exception {
-        UserDTO dto = new UserDTO("qwe@rty.com", "qwerty", "Ivan", LocalDate.of(2014, 11, 7));
+        UserDTO dto = getUserDTO();
         User created = createUser(dto);
 
         mockMvc.perform(get("/users"))
@@ -172,6 +185,58 @@ class UserControllerTest {
                 .andExpect(jsonPath("$[0].id").value(created.getId()))
                 .andExpect(jsonPath("$[0].email").value(dto.email()))
                 .andExpect(jsonPath("$[0].login").value(dto.login()));
+    }
+
+    @Test
+    void shouldAddFriendSuccessfully() throws Exception {
+        UserDTO userDTO = getUserDTO();
+        UserDTO friend1DTO = getUserDTO(1);
+        UserDTO friend2DTO = getUserDTO(2);
+        UserDTO friend3DTO = getUserDTO(3);
+
+        User user = createUser(userDTO);
+
+        List<UserDTO> friendDTOs = new ArrayList<>(List.of(friend1DTO, friend2DTO, friend3DTO));
+
+        List<User> friends = friendDTOs.stream().map(d -> {
+            try {
+                return createUser(d);
+            } catch (Exception e) {
+                throw new RuntimeException(e);
+            }
+        }).toList();
+
+        for (User friend : friends) {
+            mockMvc.perform(put(String.format("/users/%d/friends/%d", user.getId(), friend.getId())));
+        }
+
+        mockMvc.perform(get("/users/{id}/friends", user.getId()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray())
+                .andExpect(jsonPath("$.length()").value(friends.size()))
+                .andExpect(jsonPath("$[*].id").value(
+                        containsInAnyOrder(2, 3, 4)
+                ));
+
+
+        MvcResult result = mockMvc
+                .perform(get("/users/{id}/friends", user.getId()))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        List<User> actualFriends = objectMapper.readValue(
+                result.getResponse().getContentAsString(),
+                new TypeReference<List<User>>() {
+                }
+        );
+
+        assertThat(actualFriends)
+                .extracting(User::getId)
+                .containsExactlyInAnyOrderElementsOf(
+                        friends.stream()
+                                .map(User::getId)
+                                .toList()
+                );
     }
 
     private User createUser(UserDTO dto) throws Exception {
