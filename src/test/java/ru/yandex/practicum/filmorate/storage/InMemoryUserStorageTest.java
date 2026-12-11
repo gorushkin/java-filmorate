@@ -1,10 +1,9 @@
-package ru.yandex.practicum.filmorate;
+package ru.yandex.practicum.filmorate.storage;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import ru.yandex.practicum.filmorate.dto.UserDTO;
 import ru.yandex.practicum.filmorate.model.User;
-import ru.yandex.practicum.filmorate.storage.InMemoryUserStorage;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -19,7 +18,7 @@ public class InMemoryUserStorageTest {
     @Test
     public void userStorage() {
         InMemoryUserStorage inMemoryUserStorage = new InMemoryUserStorage();
-        List<User> users = inMemoryUserStorage.getUsers();
+        List<User> users = inMemoryUserStorage.getAllUsers();
         Assertions.assertTrue(users.isEmpty());
     }
 
@@ -27,9 +26,9 @@ public class InMemoryUserStorageTest {
     public void shouldAddUser() {
         InMemoryUserStorage inMemoryUserStorage = new InMemoryUserStorage();
         User user = inMemoryUserStorage.addUser(dto);
-        List<User> users = inMemoryUserStorage.getUsers();
+        List<User> users = inMemoryUserStorage.getAllUsers();
         Assertions.assertFalse(users.isEmpty());
-        Assertions.assertTrue(inMemoryUserStorage.getUsers().contains(user));
+        Assertions.assertTrue(inMemoryUserStorage.getAllUsers().contains(user));
     }
 
 
@@ -38,10 +37,10 @@ public class InMemoryUserStorageTest {
         InMemoryUserStorage inMemoryUserStorage = new InMemoryUserStorage();
         User user1 = inMemoryUserStorage.addUser(dto);
         User user2 = inMemoryUserStorage.addUser(dto);
-        List<User> users = inMemoryUserStorage.getUsers();
+        List<User> users = inMemoryUserStorage.getAllUsers();
         Assertions.assertFalse(users.isEmpty());
 
-        Assertions.assertTrue(inMemoryUserStorage.getUsers().contains(user1));
-        Assertions.assertTrue(inMemoryUserStorage.getUsers().contains(user2));
+        Assertions.assertTrue(inMemoryUserStorage.getAllUsers().contains(user1));
+        Assertions.assertTrue(inMemoryUserStorage.getAllUsers().contains(user2));
     }
 }

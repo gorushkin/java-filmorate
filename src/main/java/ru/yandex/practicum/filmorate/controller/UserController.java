@@ -8,7 +8,6 @@ import ru.yandex.practicum.filmorate.dto.UserDTO;
 import ru.yandex.practicum.filmorate.dto.UserUpdateDTO;
 import ru.yandex.practicum.filmorate.model.User;
 import ru.yandex.practicum.filmorate.service.UserService;
-import ru.yandex.practicum.filmorate.storage.UserStorage;
 
 import java.util.List;
 
@@ -17,33 +16,32 @@ import java.util.List;
 @RequestMapping("/users")
 @RequiredArgsConstructor
 public class UserController {
-    final UserStorage userStorage;
     final UserService userService;
 
     @GetMapping("/{userId}")
     private User getUser(@PathVariable Long userId) {
         log.info("Getting user with id: {}", userId);
-        return userStorage.getUser(userId);
+        return userService.getUserById(userId);
     }
 
     @PostMapping
     public User createUser(@Valid @RequestBody UserDTO dto) {
-        User user = userStorage.addUser(dto);
+        User user = userService.createUser(dto);
         log.info("Created user {}", user);
         return user;
     }
 
     @PutMapping
     public User updateUser(@Valid @RequestBody UserUpdateDTO dto) {
-        User user = userStorage.updateUser(dto);
+        User user = userService.updateUser(dto);
         log.info("Updated user {}", user);
         return user;
     }
 
     @GetMapping
-    public List<User> getUsers() {
+    public List<User> getAllUser() {
         log.info("Getting all users");
-        return userStorage.getUsers();
+        return userService.getAllUsers();
     }
 
     @PutMapping("/{userId}/friends/{friendId}")

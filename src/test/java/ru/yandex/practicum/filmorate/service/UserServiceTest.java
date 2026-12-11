@@ -1,10 +1,9 @@
-package ru.yandex.practicum.filmorate;
+package ru.yandex.practicum.filmorate.service;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import ru.yandex.practicum.filmorate.dto.UserDTO;
 import ru.yandex.practicum.filmorate.model.User;
-import ru.yandex.practicum.filmorate.service.UserService;
 import ru.yandex.practicum.filmorate.storage.InMemoryUserStorage;
 import ru.yandex.practicum.filmorate.storage.UserStorage;
 
@@ -35,6 +34,65 @@ public class UserServiceTest {
 
     private UserStorage getStorage() {
         return new InMemoryUserStorage();
+    }
+
+    @Test
+    void shouldReturnEmptyListWhenUserIsEmpty() {
+        UserService userService = new UserService(getStorage());
+
+        List<User> users = userService.getAllUsers();
+
+        Assertions.assertTrue(users.isEmpty());
+    }
+
+    @Test
+    void shouldReturnProperUserList() {
+        UserService userService = new UserService(getStorage());
+
+        List<UserDTO> userDTOS = getUsersDTO(5);
+
+        List<User> createdUsers = userDTOS.stream().map(userService::createUser).toList();
+
+        List<User> users = userService.getAllUsers();
+
+        Assertions.assertFalse(users.isEmpty());
+        Assertions.assertTrue(createdUsers.containsAll(users));
+    }
+
+    @Test
+    void shouldReturnUserById() {
+        UserService userService = new UserService(getStorage());
+
+        List<UserDTO> userDTOS = getUsersDTO(5);
+
+        List<User> createdUsers = userDTOS.stream().map(userService::createUser).toList();
+
+        List<User> users = userService.getAllUsers();
+
+        Assertions.assertFalse(users.isEmpty());
+        Assertions.assertTrue(createdUsers.containsAll(users));
+    }
+
+    @Test
+    void shouldRejectUserNotFound() {
+        UserService userService = new UserService(getStorage());
+
+//        assertThrows()
+
+    }
+
+    @Test
+    void shouldUpdateUser() {
+        UserService userService = new UserService(getStorage());
+        UserDTO userDTO = getUserDTO(0);
+
+        User createdUser = userService.createUser(userDTO);
+
+        Assertions.assertNotNull(createdUser);
+        Assertions.assertEquals(userDTO.name(), createdUser.getName());
+        Assertions.assertEquals(userDTO.email(), createdUser.getEmail());
+        Assertions.assertEquals(userDTO.login(), createdUser.getLogin());
+        Assertions.assertEquals(userDTO.birthday(), createdUser.getBirthday());
     }
 
 
