@@ -15,4 +15,6 @@ public interface UserStorage {
     User addUser(UserDTO dto);
 
     User updateUser(User user, UserUpdateDTO dto);
+
+    void deleteUserById(long id);
 }

@@ -42,4 +42,22 @@ public class InMemoryUserStorageTest {
         Assertions.assertTrue(users.contains(user1));
         Assertions.assertTrue(users.contains(user2));
     }
+
+    @Test
+    public void shouldDeleteUser() {
+        InMemoryUserStorage inMemoryUserStorage = new InMemoryUserStorage();
+        User user1 = inMemoryUserStorage.addUser(dto);
+        User user2 = inMemoryUserStorage.addUser(dto);
+
+        List<User> usersBeforeDeleting = inMemoryUserStorage.getAllUsers();
+
+        Assertions.assertTrue(usersBeforeDeleting.contains(user1));
+        Assertions.assertTrue(usersBeforeDeleting.contains(user2));
+
+        inMemoryUserStorage.deleteUserById(user1.getId());
+
+        List<User> usersAfterDeleting = inMemoryUserStorage.getAllUsers();
+        Assertions.assertFalse(usersAfterDeleting.contains(user1));
+        Assertions.assertTrue(usersAfterDeleting.contains(user2));
+    }
 }

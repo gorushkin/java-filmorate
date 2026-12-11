@@ -15,4 +15,6 @@ public interface FilmStorage {
     Film addFilm(FilmDTO dto);
 
     Film updateFilm(Film film, FilmUpdateDTO dto);
+
+    void deleteFilmById(long id);
 }

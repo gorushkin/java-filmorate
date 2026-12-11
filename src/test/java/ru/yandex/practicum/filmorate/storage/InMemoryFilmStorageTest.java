@@ -9,18 +9,17 @@ import java.time.LocalDate;
 import java.util.List;
 
 public class InMemoryFilmStorageTest {
-
     final FilmDTO dto = new FilmDTO("name", "description", LocalDate.of(2003, 6, 3), 15);
 
     @Test
-    public void userCreateEmptyStorage() {
+    void userCreateEmptyStorage() {
         InMemoryFilmStorage inMemoryFilmStorage = new InMemoryFilmStorage();
         List<Film> films = inMemoryFilmStorage.getAllFilms();
         Assertions.assertTrue(films.isEmpty());
     }
 
     @Test
-    public void shouldAddFilm() {
+    void shouldAddFilm() {
         InMemoryFilmStorage inMemoryFilmStorage = new InMemoryFilmStorage();
         Film film = inMemoryFilmStorage.addFilm(dto);
         List<Film> films = inMemoryFilmStorage.getAllFilms();
@@ -29,7 +28,7 @@ public class InMemoryFilmStorageTest {
     }
 
     @Test
-    public void shouldAddFilms() {
+    void shouldAddFilms() {
         InMemoryFilmStorage inMemoryFilmStorage = new InMemoryFilmStorage();
         Film film1 = inMemoryFilmStorage.addFilm(dto);
         Film film2 = inMemoryFilmStorage.addFilm(dto);
@@ -37,5 +36,23 @@ public class InMemoryFilmStorageTest {
         Assertions.assertFalse(films.isEmpty());
         Assertions.assertTrue(films.contains(film1));
         Assertions.assertTrue(films.contains(film2));
+    }
+
+    @Test
+    void shouldDeleteFilmById() {
+        InMemoryFilmStorage inMemoryFilmStorage = new InMemoryFilmStorage();
+        Film film1 = inMemoryFilmStorage.addFilm(dto);
+        Film film2 = inMemoryFilmStorage.addFilm(dto);
+
+        List<Film> filmsBeforeDeleting = inMemoryFilmStorage.getAllFilms();
+        Assertions.assertTrue(filmsBeforeDeleting.contains(film1));
+        Assertions.assertTrue(filmsBeforeDeleting.contains(film2));
+
+        inMemoryFilmStorage.deleteFilmById(film1.getId());
+        List<Film> filmsAfterDeleting = inMemoryFilmStorage.getAllFilms();
+
+        Assertions.assertFalse(filmsAfterDeleting.contains(film1));
+        Assertions.assertTrue(filmsAfterDeleting.contains(film2));
+
     }
 }
